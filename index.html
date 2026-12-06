@@ -95,6 +95,7 @@ button.ghost{border:1px solid var(--gold);flex:none;padding:10px 18px;margin-top
 @keyframes par{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
 }
 #enter{position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:opacity 1.8s ease}
+#apkl{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);left:0;right:0;text-align:center;font:12px Tahoma,serif;color:var(--gold);text-decoration:none;opacity:.85}
 #enter.out{opacity:0;pointer-events:none}
 #enter .t{font-size:20px;letter-spacing:.5em;padding-left:.5em;direction:ltr;color:var(--gold);margin:22px 0 34px}
 #enter .tap{font-size:11px;letter-spacing:.3em;padding-left:.3em;direction:ltr;color:var(--mut);animation:p 2.4s infinite}
@@ -177,7 +178,7 @@ button.ghost{border:1px solid var(--gold);flex:none;padding:10px 18px;margin-top
 </style>
 </head>
 <body class="wait">
-<div id="enter"><div><div class="orn">✦ ✦ ✦</div><div class="t">TIME TRAVEL</div><div class="tap">TAP TO ENTER</div><div class="tf">برای ورود لمس کنید</div></div></div>
+<div id="enter"><div><div class="orn">✦ ✦ ✦</div><div class="t">TIME TRAVEL</div><div class="tap">TAP TO ENTER</div><div class="tf">برای ورود لمس کنید</div></div><a id="apkl" href="TIME-TRAVEL.apk">📲 دانلود نسخه اندروید</a><div style="display:none"></div></div>
 <div id="top"><span>TIME TRAVEL</span><span id="count"></span></div>
 <main id="book"></main>
 <div id="dots"></div>
@@ -194,6 +195,7 @@ button.ghost{border:1px solid var(--gold);flex:none;padding:10px 18px;margin-top
   <button data-a="backup">📦 پشتیبان‌گیری از کل آلبوم</button>
   <button data-a="music">🎵 انتخاب موزیک ورود از گالری</button>
   <button data-a="replay">▶️ پخش دوباره موزیک ورود</button>
+  <button data-a="apk">📲 دانلود نسخه اندروید (APK)</button>
   <button data-a="restore">📂 بازیابی از پشتیبان</button>
   <button class="pg" data-a="del">🗑 حذف این صفحه</button>
 </div></div>
@@ -272,6 +274,7 @@ async function act(a){
   else if(a==='backup'){if(!pages.length&&!guest.length){toast('آلبوم خالیه');return}toast('در حال ساخت پشتیبان...');const d={v:1,T,guest,music:music?await b2d(music):null,pages:await Promise.all(pages.map(async p=>({photo:await b2d(p.pb),videos:await Promise.all(p.vb.map(b2d)),caption:p.caption,memory:p.memory,date:p.date})))};const ok=await dl(new Blob([JSON.stringify(d)],{type:'application/json'}),'TIME-TRAVEL-backup.json');if(ok)toast('پشتیبان ذخیره شد')}
   else if(a==='music')pickIn('mIn','audio');
   else if(a==='replay')startMusic();
+  else if(a==='apk'){location.href='TIME-TRAVEL.apk'}
   else if(a==='restore')pickIn('rIn','json');
   else if(a==='del'&&p&&confirm('این صفحه حذف بشه؟')){pages.splice(i-1,1);save();render(Math.max(i-1,0))}
 }
@@ -305,6 +308,8 @@ $('mIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;m
 const pickIn=(id,kind)=>{if(window.Android&&Android.pick)Android.pick(kind);else $(id).click()};
 window.onNativePick=async(kind,list)=>{try{toast('در حال بارگذاری...');const fs=[];for(const it of list){const b=await(await fetch(it.url)).blob();fs.push(new File([b],it.name||'file',{type:it.type||b.type}))}
 const el={image:$('pIn'),video:$('vIn'),audio:$('mIn'),json:$('rIn')}[kind];if(el&&fs.length)await el.onchange({target:{files:fs,value:''}})}catch(x){toast('بارگذاری ممکن نشد')}};
+if(window.Android||matchMedia('(display-mode: standalone)').matches){document.querySelectorAll('#apkl,[data-a=apk]').forEach(x=>x.remove())}
+else{$('apkl').onclick=e=>e.stopPropagation()}
 const go=i=>{i=Math.max(0,Math.min(total()-1,i));book.children[i].scrollIntoView({inline:'start',behavior:'smooth'})};
 $('nx').onclick=()=>go(cur()+1);$('pv').onclick=()=>go(cur()-1);
 addEventListener('keydown',e=>{const a=document.activeElement;if(a&&(a.isContentEditable||/INPUT|TEXTAREA/.test(a.tagName)))return;if(e.key==='ArrowLeft')go(cur()+1);else if(e.key==='ArrowRight')go(cur()-1)});
